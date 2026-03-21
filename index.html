@@ -15,11 +15,15 @@
             --dark-bg: #02020a;
         }
 
+        /* --- STRENGTHENED RESPONSIVE BACKGROUND --- */
         html, body { 
-            margin: 0; padding: 0; width: 100%; height: 100%;
+            margin: 0; padding: 0; width: 100%; min-height: 100vh;
             background: url('background.jpg') no-repeat center center fixed; 
-            background-size: cover; background-color: var(--dark-bg);
-            color: white; font-family: 'Orbitron', sans-serif; overflow-x: hidden;
+            background-size: cover; /* Ensures image covers entire screen */
+            background-color: var(--dark-bg);
+            color: white; font-family: 'Orbitron', sans-serif;
+            overflow-x: hidden;
+            display: flex; justify-content: center; align-items: flex-start;
         }
 
         /* --- Taha Zaryab Presents Intro --- */
@@ -27,7 +31,7 @@
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95); z-index: 1000;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; transition: 0.8s ease;
+            text-align: center; transition: 0.8s ease; padding: 20px; box-sizing: border-box;
         }
 
         .admin-profile-pic {
@@ -50,20 +54,31 @@
 
         @keyframes textPulse { from { opacity: 0.8; } to { opacity: 1; transform: scale(1.05); } }
 
-        /* --- Main UI Card --- */
-        .top-right-ui { position: fixed; top: 20px; right: 20px; width: 360px; z-index: 100; }
+        /* --- UPDATED RESPONSIVE CONTAINER --- */
+        .top-right-ui { 
+            width: 100%; max-width: 380px; z-index: 100; 
+            padding: 20px; box-sizing: border-box;
+        }
+
+        /* Desktop specific positioning */
+        @media (min-width: 800px) {
+            .top-right-ui { position: fixed; top: 20px; right: 20px; }
+        }
+
         .card { 
             background: rgba(0, 0, 0, 0.9); border: 1px solid var(--gold); 
             padding: 25px; border-radius: 20px; text-align: center; 
             backdrop-filter: blur(15px); box-shadow: 0 0 35px rgba(0,0,0,0.9);
+            width: 100%; box-sizing: border-box;
         }
 
         .eid-title { font-family: 'Nosifer', cursive; font-size: 1.2rem; color: #fff; text-shadow: 0 0 12px var(--cyan); margin-bottom: 25px; }
         
         input { 
-            width: 90%; padding: 12px; border-radius: 8px; border: 1px solid #444; 
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; 
             background: rgba(0,0,0,0.8); color: white; margin-bottom: 12px; 
             text-align: center; font-family: 'Orbitron'; font-size: 0.85rem; outline: none; transition: 0.3s; 
+            box-sizing: border-box;
         }
         input:focus { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
         input:disabled { opacity: 0.5; cursor: not-allowed; border-color: var(--red); }
@@ -99,8 +114,9 @@
         .hidden { display: none !important; }
 
         @media (max-width: 450px) {
-            .top-right-ui { width: 90%; right: 5%; }
             .presents-text { font-size: 1.5rem; }
+            .eid-title { font-size: 1rem; }
+            .card { padding: 15px; }
         }
     </style>
 </head>
@@ -160,7 +176,6 @@
             "general": "Wishing you a day filled with laughter, a heart filled with gratitude, and a home filled with peace. May Allah accept all your good deeds. Eid Mubarak 2026!"
         };
 
-        // Check for existing lockout on load
         window.onload = function() {
             const savedUser = localStorage.getItem('tg_eid_user');
             if(savedUser && savedUser !== ADMIN_KEY) {
@@ -168,7 +183,6 @@
                 document.getElementById('userName').disabled = true;
                 document.getElementById('revealBtn').disabled = true;
                 document.getElementById('lockoutMsg').classList.remove('hidden');
-                // Auto-load their surprise
                 setTimeout(() => { loadContent(savedUser); }, 500);
             }
         };
@@ -193,7 +207,6 @@
                 return;
             }
 
-            // Lock the user in
             localStorage.setItem('tg_eid_user', nameInput);
             loadContent(nameInput);
         }
@@ -210,25 +223,16 @@
             const gal = document.getElementById('imageGallery');
             gal.innerHTML = ""; 
 
-            // Search Logic increased to 50
             for(let i=1; i<=50; i++) {
                 let catIdx = 0;
-
                 function deepSearch() {
                     if (catIdx >= scanCategories.length) return;
-
                     const folder = scanCategories[catIdx];
-                    const paths = [
-                        `images/${folder}/${name}/${i}.jpg`,
-                        `images/${folder}/${nameLower}/${i}.jpg`
-                    ];
-
+                    const paths = [`images/${folder}/${name}/${i}.jpg`, `images/${folder}/${nameLower}/${i}.jpg` ];
                     let pAttempt = 0;
-
                     function fetchImg() {
                         const test = new Image();
                         test.src = paths[pAttempt];
-
                         test.onload = function() {
                             if (folder !== "general") wishElement.innerText = categoryWishes[folder];
                             const img = document.createElement('img');
@@ -236,7 +240,6 @@
                             img.src = paths[pAttempt];
                             gal.appendChild(img);
                         };
-
                         test.onerror = function() {
                             pAttempt++;
                             if(pAttempt < paths.length) fetchImg();
@@ -276,7 +279,7 @@
         function resetLogs() {
             if(confirm("DANGER: WIPE ALL VISITOR HISTORY? (Admin Only)")) {
                 localStorage.removeItem('shadow_logs');
-                localStorage.removeItem('tg_eid_user'); // This also unlocks the device for testing
+                localStorage.removeItem('tg_eid_user'); 
                 location.reload();
             }
         }
